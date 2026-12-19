@@ -1,0 +1,174 @@
+@import '@fontsource-variable/ibm-plex-sans';
+
+/*
+ * The interface is strictly achromatic. Color work is judged against a
+ * neutral surround, as in grading suites, so the only hues on screen are
+ * the image and the palette.
+ */
+:root {
+  --ground: #242424;
+  --panel: #2b2b2b;
+  --raised: #343434;
+  --hover: #3c3c3c;
+  --line: #3a3a3a;
+  --line-strong: #4a4a4a;
+  --text: #ebebeb;
+  --text-2: #a6a6a6;
+  --text-3: #7a7a7a;
+  --invert: #ebebeb;
+  --on-invert: #1f1f1f;
+  --danger: #ff8a7a;
+
+  --font: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --step--1: 0.75rem;
+  --step-0: 0.8125rem;
+  --step-1: 0.9375rem;
+  --step-2: 1.125rem;
+
+  --r-control: 5px;
+  --r-swatch: 8px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: dark;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--ground);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-size: var(--step-0);
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--invert);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 30px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--raised);
+  font-size: var(--step-0);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.btn:hover {
+  background: var(--hover);
+}
+
+.btn.primary {
+  background: var(--invert);
+  border-color: var(--invert);
+  color: var(--on-invert);
+}
+
+.btn.primary:hover {
+  background: #fff;
+}
+
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn.ghost:hover {
+  background: var(--raised);
+}
+
+.btn.icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+kbd {
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--text-3);
+  padding: 0 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+}
+
+.btn.primary kbd {
+  color: #555;
+  border-color: #bbb;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid var(--panel);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
