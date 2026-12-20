@@ -50,3 +50,13 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/** Opens a web page in the default browser. */
+export async function openLink(url: string): Promise<void> {
+  if (isDesktop) {
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(url);
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
+}

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { studio } from '../lib/studio.svelte';
-  import { lchToCss, lchToHex } from '../lib/color/oklab';
-  import { readableOn } from '../lib/color/contrast';
-  import { ROLES, ROLE_LABEL, ROLE_SHARE } from '../lib/palette/types';
+  import { studio } from '../../lib/studio.svelte';
+  import { lchToCss, lchToHex } from '../../lib/color/oklab';
+  import { readableOn } from '../../lib/color/contrast';
+  import { ROLES, ROLE_LABEL, ROLE_SHARE } from '../../lib/palette/types';
 
   const hasImage = $derived(studio.regions.length > 0);
 </script>

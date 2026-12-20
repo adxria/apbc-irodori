@@ -1,7 +1,7 @@
 [package]
 name = "apbc-irodori"
-version = "1.0.0"
-description = "Palette generator and live recoloring tool for video scenes"
+version = "2.0.0"
+description = "Palette studio for video with a pixel-exact After Effects bridge"
 authors = ["APBC"]
 license = "MIT"
 repository = "https://github.com/adxria/apbc-irodori"
@@ -18,6 +18,9 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+ureq = "3"
+serde = { version = "1", features = ["derive"] }
 
 [profile.release]
 codegen-units = 1

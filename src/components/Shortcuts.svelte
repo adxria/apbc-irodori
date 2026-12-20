@@ -8,18 +8,22 @@
   });
 
   const rows: [string, string][] = [
-    ['Space', 'Generate a new variation'],
+    ['Ctrl Enter', 'Send to After Effects'],
+    ['Ctrl Shift G', 'Get the current frame from After Effects'],
+    ['Ctrl 1  Ctrl 2', 'Studio or Library'],
+    ['Space', 'New palette variation'],
     ['1  2  3', 'Select primary, secondary or accent'],
     ['L', 'Lock or unlock the selected color'],
-    ['Hold B', 'Show the original image'],
+    ['Hold B', 'Show the original frame'],
     ['V', 'Cycle preview mode'],
     ['Ctrl O', 'Open an image'],
-    ['Ctrl V', 'Paste an image from the clipboard'],
+    ['Ctrl V', 'Paste an image'],
     ['Ctrl Z', 'Undo palette change'],
     ['Ctrl Shift Z', 'Redo palette change'],
     ['Ctrl C', 'Copy palette as hex'],
     ['?', 'Show this list'],
   ];
+
 </script>
 
 <dialog bind:this={dialog} onclose={() => (open = false)} onclick={(e) => e.target === dialog && (open = false)}>
@@ -63,7 +67,7 @@
 
   dl div {
     display: grid;
-    grid-template-columns: 130px 1fr;
+    grid-template-columns: 150px 1fr;
     align-items: center;
   }
 

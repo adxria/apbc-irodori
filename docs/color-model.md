@@ -106,49 +106,42 @@ role each one plays:
    from it becomes the secondary. Every other region joins whichever of these
    it is closest to in color.
 
-Roles can be changed by hand in *Image regions*. The *Roles* preview shows where
+Roles can be changed by hand in the Image tab. The *Roles* preview shows where
 each role lands in the frame.
 
-## Recoloring
+## Grading the frame
 
-Recoloring runs in a fragment shader, per pixel, every time a control moves.
+The frame is graded with two native After Effects effects, so the result can
+be rebuilt in After Effects exactly. How they compute, and how Irodori keeps
+them identical, is described in [after-effects.md](after-effects.md).
 
-**By region.** Each pixel is softly assigned to the image's regions, with
-Gaussian weights on OKLab distance (*Blend* sets the width). Every region
-carries the transform of its role:
+**Match (Channel Mixer).** A Channel Mixer is one color matrix applied to
+every pixel. Irodori fits it by weighted least squares:
 
-- Colored pixels are rotated in hue and scaled in chroma from the role's
-  source color to its target color. Rotation keeps the hue variation inside a
-  region, so skin, foliage or sky gradients keep their texture. *Hue unity*
-  collapses that variation toward a single hue.
-- Near-neutral pixels (whites, greys, blacks) are only tinted toward the role
-  color, set by *Neutral tint*, so highlights and shadows stay clean.
-- Lightness is kept by default, so the value structure of the frame does not
-  change. *Lightness match* moves each region's lightness toward its target.
+- Each image region asks to move by the same OKLab offset that takes its
+  role's source color to the role's palette color. Regions are weighted by the
+  square root of their area, and the accent counts extra, so a small subject
+  still lands on its color.
+- *Keep values* pulls each region's target lightness back toward its own, so
+  the grade changes color without changing the frame's light.
+- *Protect neutrals* adds anchors at black, mid grey and white that should not
+  move, which keeps highlights and shadows clean.
+- A ridge term pulls the matrix toward identity, so similar source colors
+  cannot produce extreme coefficients. If a value would still exceed After
+  Effects' ±200% limit, the ridge is raised until everything fits, so the
+  matrix you preview is the matrix After Effects receives.
 
-**By lightness.** Pixel lightness indexes a ramp built from the three palette
-colors sorted by lightness. This is a gradient map; it works on any image,
-including black and white.
+The Grade tab shows each role's largest region before and after the grade,
+next to its palette color, so you can see how closely the match lands.
 
-Both modes are a function of input color only, which is what makes the LUT
-export possible.
-
-## LUT export
-
-The *Recolor as 3D LUT* export samples the current recolor on a 33×33×33 grid
-and writes an Adobe/Resolve `.cube` file. The LUT expects display-referred
-Rec.709 or sRGB input, the same space the preview works in. In DaVinci Resolve,
-apply it on a node after the primary correction; in Premiere Pro, load it in
-Lumetri as a Creative look.
-
-Because the LUT encodes the regions of the frame it was made from, it works
-best on shots with a similar color layout: the same scene, location or
-lighting.
+**Tone (Tritone).** Tritone maps luma to three colors: shadows, midtones and
+highlights. Irodori fills them with the palette ordered from dark to light, or
+in an order you choose, and uses Blend With Original for strength. It works on
+any frame, including black and white.
 
 ## References
 
 - Björn Ottosson. *A perceptual color space for image processing.* 2020.
 - Johannes Itten. *The Art of Color.* 1961.
 - Ming-Ming Cheng et al. *Global Contrast based Salient Region Detection.* CVPR 2011.
-- Erik Reinhard et al. *Color Transfer between Images.* IEEE CG&A, 2001.
 - W3C. *Web Content Accessibility Guidelines 2.1*, contrast ratio.

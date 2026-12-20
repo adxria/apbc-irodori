@@ -1,71 +1,51 @@
-use std::path::PathBuf;
+mod after_effects;
+mod files;
 
-use tauri::ipc::{InvokeBody, Request};
+use std::time::Duration;
 
-/// Decodes a percent-encoded UTF-8 string, as produced by `encodeURIComponent`.
-fn percent_decode(input: &str) -> Result<String, String> {
-    let bytes = input.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' {
-            let hex = input
-                .get(i + 1..i + 3)
-                .ok_or_else(|| "malformed path encoding".to_string())?;
-            let byte =
-                u8::from_str_radix(hex, 16).map_err(|_| "malformed path encoding".to_string())?;
-            out.push(byte);
-            i += 3;
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    String::from_utf8(out).map_err(|_| "path is not valid UTF-8".to_string())
-}
-
-/// Writes the raw request body to the path chosen in the save dialog.
+/// Posts one request to Color Hunt's palette feed and returns the raw JSON.
 ///
-/// The path arrives percent-encoded in the `x-path` header so that file
-/// names in any script survive the trip through HTTP headers.
+/// Runs natively so the request is not subject to the webview's cross-origin
+/// rules. A short timeout keeps the library responsive when the site is
+/// unreachable; the app then keeps using its built-in snapshot.
 #[tauri::command]
-fn write_file(request: Request<'_>) -> Result<(), String> {
-    let encoded = request
-        .headers()
-        .get("x-path")
-        .and_then(|v| v.to_str().ok())
-        .ok_or_else(|| "missing destination path".to_string())?;
-    let path = PathBuf::from(percent_decode(encoded)?);
-
-    let InvokeBody::Raw(bytes) = request.body() else {
-        return Err("expected binary file contents".into());
-    };
-    std::fs::write(&path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
+async fn colorhunt_feed(body: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(10)))
+            .build()
+            .into();
+        let mut response = agent
+            .post("https://colorhunt.co/php/feed.php")
+            .header(
+                "Content-Type",
+                "application/x-www-form-urlencoded; charset=UTF-8",
+            )
+            .header("X-Requested-With", "XMLHttpRequest")
+            .send(body)
+            .map_err(|e| format!("Color Hunt could not be reached: {e}"))?;
+        response
+            .body_mut()
+            .read_to_string()
+            .map_err(|e| format!("Color Hunt sent an unreadable answer: {e}"))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![write_file])
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            files::write_file,
+            files::temp_path,
+            files::wait_for_file,
+            after_effects::ae_locate,
+            after_effects::ae_run_script,
+            colorhunt_feed,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running APBC Irodori");
-}
-
-#[cfg(test)]
-mod tests {
-    use super::percent_decode;
-
-    #[test]
-    fn decodes_unicode_paths() {
-        assert_eq!(
-            percent_decode("C%3A%5CUsers%5C%D0%90%D0%BD%D1%8F%5Cframe.png").unwrap(),
-            "C:\\Users\\Аня\\frame.png"
-        );
-    }
-
-    #[test]
-    fn rejects_truncated_escapes() {
-        assert!(percent_decode("abc%2").is_err());
-    }
 }

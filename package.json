@@ -1,8 +1,8 @@
 {
   "name": "apbc-irodori",
   "private": true,
-  "version": "1.0.0",
-  "description": "Palette generator and live recoloring tool for video scenes.",
+  "version": "2.0.0",
+  "description": "Palette studio for video with a pixel-exact After Effects bridge.",
   "license": "MIT",
   "author": "APBC",
   "repository": {
@@ -24,13 +24,15 @@
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",
-    "@tauri-apps/plugin-dialog": "^2.9.0"
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-opener": "^2.7.3"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.1",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
+    "fast-png": "^8.0.0",
     "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",
     "typescript": "^5.9.3",

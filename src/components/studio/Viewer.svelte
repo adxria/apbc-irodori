@@ -1,14 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { studio } from '../lib/studio.svelte';
-  import { Renderer } from '../lib/render/renderer';
+  import { studio } from '../../lib/studio.svelte';
+  import { Viewer } from '../../lib/render/viewer';
+  import { rgb8 } from '../../lib/grade/build';
 
   let host: HTMLDivElement;
   let canvas: HTMLCanvasElement;
-  let renderer: Renderer | null = null;
+  let viewer: Viewer | null = null;
   let error = $state<string | null>(null);
   let box = $state({ w: 0, h: 0 });
-  let dragging = $state(false);
+  let dragging = false;
 
   const fit = $derived.by(() => {
     const src = studio.source;
@@ -23,11 +24,15 @@
     return { w: Math.floor(w), h: Math.floor(h) };
   });
 
+  const roleColors = $derived({
+    primary: rgb8(studio.palette.primary),
+    secondary: rgb8(studio.palette.secondary),
+    accent: rgb8(studio.palette.accent),
+  });
+
   onMount(() => {
     try {
-      // Keep the drawing buffer: WebKit (macOS, Linux) can otherwise composite
-      // an on-demand WebGL canvas as blank.
-      renderer = new Renderer(canvas, true);
+      viewer = new Viewer(canvas);
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     }
@@ -37,36 +42,37 @@
     ro.observe(host);
     return () => {
       ro.disconnect();
-      renderer?.dispose();
+      viewer?.dispose();
     };
   });
 
-  // Upload the image when the source changes.
   let uploaded: unknown = null;
   let frame = 0;
 
   $effect(() => {
     const src = studio.source;
-    const u = studio.uniforms;
-    const view = studio.peek ? 'original' : studio.view;
+    const stack = studio.stack;
+    const regions = studio.regions;
+    const colors = roleColors;
+    const mode = studio.peek ? 'original' : studio.view;
     const split = studio.split;
     const { w, h } = fit;
-    if (!renderer || !src || w === 0) return;
+    if (!viewer || !src || w === 0) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (!renderer) return;
+      if (!viewer) return;
       if (uploaded !== src.preview) {
-        renderer.setImage(src.preview);
+        viewer.setImage(src.preview);
         uploaded = src.preview;
       }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cw = Math.min(Math.round(w * dpr), src.preview.width * 2);
-      const ch = Math.round(cw * (h / w));
+      const cw = Math.round(w * dpr);
+      const ch = Math.round(h * dpr);
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
         canvas.height = ch;
       }
-      renderer.render(u, view, split);
+      viewer.render({ stack, regions, roleColors: colors, mode, split });
     });
   });
 
@@ -88,7 +94,7 @@
   {#if error}
     <p class="error">{error}</p>
   {/if}
-  <div class={["frame", { hidden: !studio.source }]} style:width="{fit.w}px" style:height="{fit.h}px">
+  <div class={['frame', { hidden: !studio.source }]} style:width="{fit.w}px" style:height="{fit.h}px">
     <canvas bind:this={canvas}></canvas>
 
     {#if studio.view === 'split' && !studio.peek}
@@ -113,7 +119,7 @@
         <span class="grip" aria-hidden="true">
           <svg viewBox="0 0 16 16"><path d="M6 4 2 8l4 4M10 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
         </span>
-        <span class="tag right">Recolored</span>
+        <span class="tag right">Graded</span>
       </div>
     {/if}
 
@@ -123,7 +129,7 @@
   </div>
 
   {#if studio.loading}
-    <p class="status">Analyzing image…</p>
+    <p class="status">Reading image…</p>
   {/if}
 </div>
 
@@ -138,7 +144,7 @@
 
   .frame {
     position: relative;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 18px 50px -20px rgb(0 0 0 / 0.7);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), 0 24px 60px -24px rgb(0 0 0 / 0.8);
   }
 
   .frame.hidden {

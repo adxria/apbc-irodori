@@ -1,6 +1,7 @@
-import { lchToHex, lchToSrgb, linearToSrgb, srgbToOklab, type Lch } from '../color/oklab';
+import { lchToHex, lchToSrgb, type Lch } from '../color/oklab';
 import { ROLES, ROLE_LABEL, ROLE_SHARE, type Palette } from '../palette/types';
-import { labToDisplay, transferLab, type TransferUniforms } from '../render/transfer';
+import { applyStack } from '../grade/pipeline';
+import type { Rgb8, Stack } from '../grade/stack';
 
 const fmt = (n: number, d = 4) => Number(n.toFixed(d));
 
@@ -88,26 +89,52 @@ export function paletteAse(p: Palette, name: string): Uint8Array {
 }
 
 /**
- * 3D LUT (.cube) of the current recolor, for DaVinci Resolve, Premiere Pro,
- * Final Cut Pro and most other editors. Expects display-referred Rec.709 /
- * sRGB input, the same space the preview works in.
+ * 3D LUT (.cube) of the grade, for DaVinci Resolve, Premiere Pro and Final
+ * Cut Pro. A 52-point lattice puts every grid point on an 8-bit code value
+ * (multiples of 5), so the LUT is exact at its grid points; editors
+ * interpolate between them.
  */
-export function recolorCube(u: TransferUniforms, title: string, size = 33): string {
-  const lines = [
-    `TITLE "${title.replace(/"/g, "'")}"`,
-    `LUT_3D_SIZE ${size}`,
-    'DOMAIN_MIN 0.0 0.0 0.0',
-    'DOMAIN_MAX 1.0 1.0 1.0',
-  ];
+export function stackCube(stack: Stack, title: string, size = 52): string {
   const n = size - 1;
+  const step = 255 / n;
+  const px = new Uint8ClampedArray(size * size * size * 4);
+  let o = 0;
   for (let b = 0; b <= n; b++) {
     for (let g = 0; g <= n; g++) {
       for (let r = 0; r <= n; r++) {
-        const lab = srgbToOklab([r / n, g / n, b / n]);
-        const lin = labToDisplay(transferLab(lab, u));
-        lines.push(lin.map((v) => linearToSrgb(v).toFixed(6)).join(' '));
+        px[o] = Math.round(r * step);
+        px[o + 1] = Math.round(g * step);
+        px[o + 2] = Math.round(b * step);
+        px[o + 3] = 255;
+        o += 4;
       }
     }
   }
+  const out = applyStack(px, stack);
+  const lines = [`TITLE "${title.replace(/"/g, "'")}"`, `LUT_3D_SIZE ${size}`, 'DOMAIN_MIN 0.0 0.0 0.0', 'DOMAIN_MAX 1.0 1.0 1.0'];
+  for (let i = 0; i < out.length; i += 4) {
+    lines.push(`${(out[i] / 255).toFixed(6)} ${(out[i + 1] / 255).toFixed(6)} ${(out[i + 2] / 255).toFixed(6)}`);
+  }
   return lines.join('\n') + '\n';
+}
+
+const rgbText = ([r, g, b]: Rgb8) => `${r} ${g} ${b}`;
+
+/** The effect values in the order After Effects shows them. */
+export function stackText(stack: Stack): string {
+  const m = stack.match.mixer.map((v) => v.toFixed(1));
+  const rows = [
+    `Irodori Match (adjustment layer, opacity ${stack.match.opacity}%${stack.match.enabled ? '' : ', off'})`,
+    '  Channel Mixer',
+    `    Red:   ${m[0]}  ${m[1]}  ${m[2]}  const ${m[3]}`,
+    `    Green: ${m[4]}  ${m[5]}  ${m[6]}  const ${m[7]}`,
+    `    Blue:  ${m[8]}  ${m[9]}  ${m[10]}  const ${m[11]}`,
+    `Irodori Tone (adjustment layer, opacity ${stack.tone.opacity}%${stack.tone.enabled ? '' : ', off'})`,
+    '  Tritone',
+    `    Highlights ${rgbText(stack.tone.highlights)}`,
+    `    Midtones   ${rgbText(stack.tone.midtones)}`,
+    `    Shadows    ${rgbText(stack.tone.shadows)}`,
+    `    Blend With Original ${stack.tone.blend}%`,
+  ];
+  return rows.join('\n') + '\n';
 }
