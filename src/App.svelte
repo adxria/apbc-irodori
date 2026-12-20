@@ -176,7 +176,7 @@
     <div class="source">
       <button class="btn" type="button" onclick={() => fileInput.click()} title="Open image (Ctrl+O)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="m2.5 11 3.2-3.2 2.3 2.3 1.7-1.7 3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.3" /><circle cx="10.5" cy="6" r="1.1" fill="currentColor" /></svg>
-        Open image
+        <span class="open-label">Open image</span>
       </button>
       <button class="btn icon" type="button" onclick={pasteFromMenu} title="Paste image (Ctrl+V)" aria-label="Paste image">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3" /><rect x="5.5" y="1.5" width="5" height="3" rx="1" fill="var(--raised)" stroke="currentColor" stroke-width="1.3" /><path d="M5.5 8.5h5M5.5 11h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>
@@ -248,19 +248,25 @@
 
   header {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 272px minmax(0, 1fr) auto minmax(0, 1fr) ;
+    display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
+    min-width: 0;
     padding: 0 0.75rem 0 1rem;
     border-bottom: 1px solid var(--line);
     background: var(--panel);
+  }
+
+  header > :global(.seg) {
+    flex: none;
   }
 
   .brand {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    flex: none;
+    width: calc(272px - 1.75rem);
   }
 
   .title {
@@ -273,6 +279,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex: 1;
     min-width: 0;
   }
 
@@ -292,8 +299,8 @@
 
   .actions {
     display: flex;
+    flex: none;
     gap: 0.5rem;
-    justify-content: flex-end;
   }
 
   aside {
@@ -340,17 +347,73 @@
     font-weight: 500;
   }
 
+  @media (max-width: 1320px) {
+    .name {
+      display: none;
+    }
+  }
+
   @media (max-width: 1180px) {
     .app {
-      grid-template-columns: 248px minmax(0, 1fr) 280px;
+      grid-template-columns: 240px minmax(0, 1fr) 280px;
+    }
+
+    .brand {
+      width: auto;
+    }
+
+    .open-label,
+    .actions kbd {
+      display: none;
+    }
+  }
+
+  /* Narrow windows and tablets: preview first, panels below it. */
+  @media (max-width: 920px) {
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: 100vh;
     }
 
     header {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
+      padding: 0.6rem 0.75rem;
+      row-gap: 0.5rem;
     }
 
-    .name {
-      display: none;
+    header > :global(.seg) {
+      order: 5;
+      width: 100%;
+    }
+
+    main {
+      order: 1;
+      height: 70vh;
+      min-height: 360px;
+      padding: 1rem;
+    }
+
+    aside {
+      overflow: visible;
+    }
+
+    .left {
+      order: 2;
+    }
+
+    .right {
+      order: 3;
+    }
+
+    .left,
+    .right {
+      border: 0;
+      border-top: 1px solid var(--line);
     }
   }
 </style>

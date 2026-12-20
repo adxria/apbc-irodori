@@ -95,8 +95,6 @@
 
 <div
   class="wheel"
-  style:width="{SIZE}px"
-  style:height="{SIZE}px"
   role="slider"
   tabindex="0"
   aria-label="Base hue"
@@ -115,7 +113,7 @@
   }}
   onkeydown={onKey}
 >
-  <canvas bind:this={canvas} style:width="{SIZE}px" style:height="{SIZE}px"></canvas>
+  <canvas bind:this={canvas}></canvas>
   <svg viewBox="0 0 {SIZE} {SIZE}" aria-hidden="true">
     {#each regionDots as d (d.id)}
       <circle cx={d.x} cy={d.y} r={2 + Math.sqrt(d.area) * 9} fill={lchToCss(d.color)} stroke="rgb(0 0 0 / 0.55)" stroke-width="1" />
@@ -137,6 +135,9 @@
 <style>
   .wheel {
     position: relative;
+    width: 100%;
+    max-width: 232px;
+    aspect-ratio: 1;
     margin: 0 auto;
     border-radius: 50%;
     cursor: crosshair;
@@ -152,6 +153,8 @@
   svg {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
   svg {
