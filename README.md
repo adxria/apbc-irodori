@@ -148,7 +148,8 @@ tests/             unit tests
 
 The interface is Svelte 5 and TypeScript, the recolor runs in a WebGL 2
 fragment shader, and the desktop app is a Tauri 2 shell around the system
-webview, so the app itself is under 5 MB.
+webview. Installers are about 2 MB; the Linux AppImage is larger because it
+bundles its own webview.
 
 ## License
 
